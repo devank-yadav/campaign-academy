@@ -1,0 +1,478 @@
+@import "tailwindcss";
+
+/* Black and gold. Warm blacks, cream text, brass linework, soft corners.
+   This is the look of the earlier "C2" pass with the game dressing taken off: no drifting smoke, no ring linework,
+   no glow halos, no gradient lettering. What stays is the palette, the hairlines, the framed panels and the plates. */
+@theme {
+  --color-bg: #070605;
+  --color-surface: #0d0b08;
+  --color-raised: #15120c;
+  --color-hover: #211b11;
+  --color-line: rgb(214 178 110 / 0.13);
+  --color-line-strong: rgb(214 178 110 / 0.3);
+  --color-fg: #f3ecdc;
+  --color-soft: #cdc3ad;
+  --color-muted: #9f947d;
+  --color-faint: #857a64;
+  --color-gold: #d6b26e;
+  --color-gold-bright: #f3d999;
+  --color-gold-deep: #8c6b2e;
+  /* Data colours. warm is the candidate, cool is the opposition. */
+  --color-warm: #ee9a3a;
+  --color-cool: #6f9fc4;
+  --color-pos: #86c58f;
+  --color-neg: #e06a52;
+  /* Every white/N overlay in the app picks up the cream tint. */
+  --color-white: #fbf3df;
+
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+}
+
+@theme inline {
+  --font-sans: var(--font-hedvig);
+  --font-mono: var(--font-geist-mono);
+  /* Headings. `font-serif` is the class the views already use for titles; it and `font-display` both mean Funnel Display. */
+  --font-serif: var(--font-funnel);
+  --font-display: var(--font-funnel);
+  /* The morning paper's faces (Paper.tsx), used nowhere else. */
+  --font-headline: var(--font-anton);
+  --font-masthead: var(--font-playfair);
+  --font-print: var(--font-sourceserif);
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  /* A still, low glow along the bottom edge and the top corners. It is light, not a picture, and nothing moves. */
+  background:
+    radial-gradient(62% 40% at 50% 112%, rgb(228 158 70 / 0.13), transparent 70%),
+    radial-gradient(40% 30% at 8% -10%, rgb(214 178 110 / 0.07), transparent 70%),
+    radial-gradient(36% 28% at 94% -6%, rgb(214 178 110 / 0.05), transparent 70%),
+    var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-hedvig), system-ui, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
+  caret-color: var(--color-gold);
+}
+
+/* Film grain over everything. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: rgb(214 178 110 / 0.32);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(214 178 110 / 0.28) transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-gold-bright);
+  outline-offset: 2px;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.dots {
+  background-image: radial-gradient(rgb(214 178 110 / 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Every card built on these two fills catches a little light along its top edge. */
+.bg-raised,
+.bg-surface {
+  background-image: linear-gradient(180deg, rgb(255 236 190 / 0.04), transparent 46%);
+}
+
+/* Painted header band on a dialog. It fades into the panel below it. */
+.plate-art {
+  background-position: center 40%;
+  background-size: cover;
+  filter: sepia(0.3) saturate(1.1);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+}
+
+/* ---- Ornament ----
+   In the components layer so Tailwind utilities on the same element still win. */
+@layer components {
+  /* Gold lettering for titles and the brand. Solid, not a gradient. */
+  .gilt {
+    color: var(--color-gold-bright);
+  }
+
+  /* Side panels, popovers and dialogs: near-black with a faint gold wash at the top. */
+  .panel {
+    background: linear-gradient(180deg, rgb(214 178 110 / 0.06), transparent 220px), #0c0a07;
+  }
+
+  /* Panel edges are drawn as a line that fades out at both ends, not a full border. */
+  .edge-l {
+    border-left: 1px solid;
+    border-image: linear-gradient(to bottom, transparent, var(--color-line-strong) 12%, var(--color-gold) 50%, var(--color-line-strong) 88%, transparent) 1;
+  }
+  .edge-r {
+    border-right: 1px solid;
+    border-image: linear-gradient(to bottom, transparent, var(--color-line-strong) 12%, var(--color-gold) 50%, var(--color-line-strong) 88%, transparent) 1;
+  }
+
+  /* Section heading row: one hairline under it that trails off to the right. */
+  .plate {
+    position: relative;
+  }
+  .plate::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-line-strong), var(--color-line) 55%, transparent);
+  }
+
+  /* Secondary action: an outlined pill. */
+  .btn-pill {
+    border: 1px solid rgb(214 178 110 / 0.4);
+    border-radius: 9999px;
+    background: rgb(214 178 110 / 0.04);
+    color: var(--color-gold-bright);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-pill:hover {
+    border-color: var(--color-gold);
+    background: rgb(214 178 110 / 0.12);
+  }
+
+  /* Hairline that fades out at both ends, with a diamond at the centre. */
+  .rule {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-line-strong) 18%, var(--color-gold) 50%, var(--color-line-strong) 82%, transparent);
+  }
+  .rule::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: var(--color-gold-bright);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  /* Small diamond bullet used before section titles. */
+  .diamond {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    flex-shrink: 0;
+    background: var(--color-gold);
+    transform: rotate(45deg);
+  }
+
+  /* The primary action: a rounded gold button. */
+  .btn-gold {
+    color: #1a1206;
+    background: linear-gradient(180deg, #ecd08f, var(--color-gold));
+    border-radius: 9999px;
+    transition: filter 0.2s;
+  }
+  .btn-gold:hover {
+    filter: brightness(1.1);
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.edge-flow {
+  stroke-dasharray: 3 6;
+  animation: flow 0.7s linear infinite;
+}
+.edge-flow.up {
+  animation-direction: reverse;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+.breathe {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+/* Something is waiting to be read: a gold frame whose light swells and fades until the thing is opened.
+   The one place light is used as a signal; it is never decoration. */
+@keyframes signal {
+  50% {
+    box-shadow: 0 0 0 1px var(--color-gold-bright), 0 0 18px -2px var(--color-gold);
+  }
+}
+.signal {
+  box-shadow: 0 0 0 1px rgb(214 178 110 / 0.5), 0 0 6px -2px var(--color-gold);
+  animation: signal 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edge-flow,
+  .signal,
+  .breathe {
+    animation: none;
+  }
+}
+
+/* A short run of light travelling down a War room line. */
+@keyframes wire-run {
+  to {
+    stroke-dashoffset: -150;
+  }
+}
+.wire-run {
+  stroke-dasharray: 22 128;
+  stroke-opacity: 0.85;
+  animation: wire-run 2.6s linear infinite;
+}
+.wire-run.busy {
+  stroke-dasharray: 10 20;
+  animation-duration: 0.9s;
+}
+.wire-run.up {
+  animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire-run {
+    animation: none;
+  }
+}
+
+/* ---- The morning paper (Paper.tsx) ----
+   A sheet of newsprint on the dark desk. Inside it the theme's colours are redefined as inks, so every shared piece
+   (citations, popovers, the close button) prints in ink without its own variant. Unlayered, so it beats the panel. */
+.ledger {
+  --color-fg: #1c160e;
+  --color-soft: #2b2318;
+  --color-muted: #4a3f30;
+  --color-faint: #6c5f4a;
+  --color-gold: #6e4510;
+  --color-gold-bright: #3d2606;
+  --color-line: rgb(28 22 14 / 0.22);
+  --color-line-strong: rgb(28 22 14 / 0.55);
+  --color-raised: #e6d9b9;
+  --color-hover: #dccca5;
+  --color-pos: #2d5a28;
+  --color-neg: #8a2a18;
+  --color-warm: #84460f;
+  --color-cool: #2b4962;
+  color: var(--color-fg);
+  font-family: var(--font-sourceserif), Georgia, serif;
+}
+.ledger-sheet {
+  border: 0;
+  border-radius: 3px;
+  background-color: #e9ddc0;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 18% 12%, rgb(255 250 232 / 0.55), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 70%, rgb(160 120 60 / 0.12), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .26 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Edges darken and fade like old newsprint; a contact shadow sets it on the desk. */
+  box-shadow:
+    inset 0 0 90px rgb(120 84 36 / 0.42),
+    inset 0 0 14px rgb(84 58 24 / 0.5),
+    0 2px 0 rgb(0 0 0 / 0.5),
+    0 50px 110px -24px #000;
+}
+.ledger ::selection {
+  background: rgb(110 69 16 / 0.25);
+}
+.ledger-rule {
+  border-top: 3px double var(--color-fg);
+}
+.ledger-kicker {
+  font-family: var(--font-playfair), serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ledger-text {
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
+  /* Justified columns open rivers between words; let the spacing give a little at the letter level instead. */
+  text-justify: inter-word;
+  word-spacing: -0.02em;
+}
+.ledger-cols {
+  column-gap: 28px;
+  column-rule: 1px solid var(--color-line);
+}
+.ledger-drop::first-letter {
+  float: left;
+  margin: 6px 8px 0 0;
+  padding: 2px 8px 0;
+  border: 2px solid var(--color-fg);
+  font-family: var(--font-playfair), serif;
+  font-size: 58px;
+  font-weight: 900;
+  line-height: 0.95;
+}
+.ledger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-fg);
+  font-family: var(--font-playfair), serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.15s, color 0.15s;
+}
+.ledger-btn:hover {
+  background: var(--color-fg);
+  color: #e9ddc0;
+}
+.ledger-btn.solid {
+  background: var(--color-fg);
+  color: #e9ddc0;
+}
+.ledger-btn.solid:hover {
+  background: #3d2606;
+}
+.ledger-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* The moving picture: a printed photograph that never quite holds still. Slow push-in, haze drifting across, a light
+   sweeping over and the grain and exposure flickering, like a photo that is still being taken. */
+.living {
+  position: relative;
+  overflow: hidden;
+  background: #1b150d;
+  box-shadow: inset 0 0 0 1px rgb(28 22 14 / 0.7);
+}
+.living img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  transform-origin: 50% 30%;
+  filter: grayscale(1) sepia(0.4) contrast(1.15) brightness(var(--lift, 1));
+  animation: living-push 26s ease-in-out infinite alternate;
+  transition: opacity 1.6s ease;
+}
+.living::before,
+.living::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+}
+.living::before {
+  background:
+    radial-gradient(ellipse 40% 25% at 30% 60%, rgb(240 225 190 / 0.22), transparent 70%),
+    radial-gradient(ellipse 35% 20% at 70% 40%, rgb(240 225 190 / 0.16), transparent 70%);
+  animation: living-haze 19s ease-in-out infinite alternate;
+}
+.living::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .3 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  animation: living-grain 0.9s steps(6) infinite, living-flicker 5.5s linear infinite;
+}
+.living .sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 244 215 / 0.2) 50%, transparent 65%);
+  animation: living-sweep 9s ease-in-out infinite;
+  pointer-events: none;
+}
+/* Inner edge: the photo fades into the paper rather than ending on a hard line. */
+.living .vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 60px 10px rgb(20 14 6 / 0.75);
+  pointer-events: none;
+}
+@keyframes living-push {
+  from { transform: scale(1.04) translate(0, 0); }
+  to { transform: scale(1.14) translate(-2%, 1%); }
+}
+@keyframes living-haze {
+  from { transform: translate(-6%, 2%); }
+  to { transform: translate(8%, -3%); }
+}
+@keyframes living-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-1%, 3%); }
+  80% { transform: translate(3%, 1%); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes living-flicker {
+  0%, 100% { opacity: 0.7; }
+  8% { opacity: 0.95; }
+  9% { opacity: 0.55; }
+  10% { opacity: 0.85; }
+  48% { opacity: 0.7; }
+  50% { opacity: 1; }
+  52% { opacity: 0.65; }
+}
+@keyframes living-sweep {
+  0%, 30% { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(100%); }
+}
+/* The sunburst behind the days-to-go figure turns very slowly. */
+@keyframes ledger-turn {
+  to { transform: rotate(360deg); }
+}
+.ledger-sun {
+  animation: ledger-turn 90s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .living img,
+  .living::before,
+  .living::after,
+  .living .sweep,
+  .ledger-sun {
+    animation: none;
+  }
+}

@@ -1,0 +1,16 @@
+.vercel
+.env*
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+.venv/
+venv/
+__pycache__/
+.next/
+*.db
+*.sqlite3
+*.log
+*.pem
+.idea/
